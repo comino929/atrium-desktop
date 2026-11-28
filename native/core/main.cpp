@@ -100,11 +100,58 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int)
     CreateHostWindow(instance);
 
     Settings settings = LoadSettings();
+    // This fork's defaults, applied when the key is absent: a fresh settings.json starts in
+    // remote-visible mode - no screen capture at all (the glass mirrors the wallpaper), so
+    // recording tools and remote-control clients (UU Remote, ToDesk, Sunlogin) see Atrium and
+    // the bar costs the least CPU and GPU - and with wallpaper widget glass, which starts no
+    // desktop capture session. Once either key is in the file (Settings app, or the JSON by
+    // hand) its value wins, so turning the mode off restores live refraction for good.
+    const std::wstring settingsText = ReadTextFile(SettingsPath());
+    if (settingsText.find(L"\"remoteVisible\"") == std::wstring::npos) {
+        settings.remoteVisible = true;
+        Log(L"core: fork default: remote-visible glass, no screen capture");
+    }
+    if (settingsText.find(L"\"widgetBackdrop\"") == std::wstring::npos) {
+        settings.widgetBackdrop = L"wallpaper";
+        Log(L"core: fork default: wallpaper widget glass, no desktop capture");
+    }
+    // An upstream release would replace the whole executable and undo this fork: updates stay
+    // manual (merge upstream) unless the user turns them back on in Settings.
+    if (settingsText.find(L"\"autoUpdate\"") == std::wstring::npos) {
+        settings.autoUpdate = false;
+        Log(L"core: fork default: auto-update off (an upstream release would replace the fork)");
+    }
+
     SetLanguage(settings.language);
     std::thread startupThread = StartLogonUpdate(settings);
     if (!settings.pins) {
         settings.pins = TaskModel::ImportWindowsPins();
         Log(L"core: imported %zu Windows taskbar pins", settings.pins->size());
+    }
+    // One-time migration for an install that already saved settings.json under upstream:
+    // that file carries every key, so the absence defaults above never fire for it. Apply them
+    // once, write the result back, and leave a marker so a later "off" in the Settings app (or
+    // settings.json) sticks.
+    const std::wstring forkMarker = DataDirectory() + L"\\fork-low-footprint.applied";
+    if (GetFileAttributesW(forkMarker.c_str()) == INVALID_FILE_ATTRIBUTES) {
+        CreateDirectoryW(DataDirectory().c_str(), nullptr);
+        bool marked = true;
+        const bool existingFile = GetFileAttributesW(SettingsPath().c_str()) != INVALID_FILE_ATTRIBUTES;
+        const bool needsDefaults = !settings.remoteVisible || settings.widgetBackdrop != L"wallpaper" || settings.autoUpdate;
+        if (existingFile && needsDefaults) {
+            settings.remoteVisible = true;
+            settings.widgetBackdrop = L"wallpaper";
+            settings.autoUpdate = false;
+            std::wstring saveError;
+            if (SaveSettings(settings, &saveError))
+                Log(L"core: fork defaults written to settings.json");
+            else {
+                marked = false;
+                Log(L"core: fork defaults could not be saved (%s)", saveError.c_str());
+            }
+        }
+        if (marked && !WriteTextFile(forkMarker, L"1"))
+            Log(L"core: fork marker could not be written");
     }
     g_app.capturable = launch.debugCapturable;
     SetRemoteVisible(settings.remoteVisible);
