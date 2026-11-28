@@ -115,6 +115,12 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int)
         settings.widgetBackdrop = L"wallpaper";
         Log(L"core: fork default: wallpaper widget glass, no desktop capture");
     }
+    // An upstream release would replace the whole executable and undo this fork: updates stay
+    // manual (merge upstream) unless the user turns them back on in Settings.
+    if (settingsText.find(L"\"autoUpdate\"") == std::wstring::npos) {
+        settings.autoUpdate = false;
+        Log(L"core: fork default: auto-update off (an upstream release would replace the fork)");
+    }
 
     SetLanguage(settings.language);
     std::thread startupThread = StartLogonUpdate(settings);
@@ -131,10 +137,11 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int)
         CreateDirectoryW(DataDirectory().c_str(), nullptr);
         bool marked = true;
         const bool existingFile = GetFileAttributesW(SettingsPath().c_str()) != INVALID_FILE_ATTRIBUTES;
-        const bool needsDefaults = !settings.remoteVisible || settings.widgetBackdrop != L"wallpaper";
+        const bool needsDefaults = !settings.remoteVisible || settings.widgetBackdrop != L"wallpaper" || settings.autoUpdate;
         if (existingFile && needsDefaults) {
             settings.remoteVisible = true;
             settings.widgetBackdrop = L"wallpaper";
+            settings.autoUpdate = false;
             std::wstring saveError;
             if (SaveSettings(settings, &saveError))
                 Log(L"core: fork defaults written to settings.json");
