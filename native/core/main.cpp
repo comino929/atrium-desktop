@@ -100,6 +100,22 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int)
     CreateHostWindow(instance);
 
     Settings settings = LoadSettings();
+    // This fork's defaults, applied when the key is absent: a fresh settings.json starts in
+    // remote-visible mode - no screen capture at all (the glass mirrors the wallpaper), so
+    // recording tools and remote-control clients (UU Remote, ToDesk, Sunlogin) see Atrium and
+    // the bar costs the least CPU and GPU - and with wallpaper widget glass, which starts no
+    // desktop capture session. Once either key is in the file (Settings app, or the JSON by
+    // hand) its value wins, so turning the mode off restores live refraction for good.
+    const std::wstring settingsText = ReadTextFile(SettingsPath());
+    if (settingsText.find(L"\"remoteVisible\"") == std::wstring::npos) {
+        settings.remoteVisible = true;
+        Log(L"core: fork default: remote-visible glass, no screen capture");
+    }
+    if (settingsText.find(L"\"widgetBackdrop\"") == std::wstring::npos) {
+        settings.widgetBackdrop = L"wallpaper";
+        Log(L"core: fork default: wallpaper widget glass, no desktop capture");
+    }
+
     SetLanguage(settings.language);
     std::thread startupThread = StartLogonUpdate(settings);
     if (!settings.pins) {
