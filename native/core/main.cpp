@@ -130,8 +130,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int)
     if (GetFileAttributesW(forkMarker.c_str()) == INVALID_FILE_ATTRIBUTES) {
         CreateDirectoryW(DataDirectory().c_str(), nullptr);
         bool marked = true;
-        if (GetFileAttributesW(SettingsPath().c_str()) != INVALID_FILE_ATTRIBUTES &&
-            (!settings.remoteVisible || settings.widgetBackdrop != L"wallpaper")) {
+        const bool existingFile = GetFileAttributesW(SettingsPath().c_str()) != INVALID_FILE_ATTRIBUTES;
+        const bool needsDefaults = !settings.remoteVisible || settings.widgetBackdrop != L"wallpaper";
+        if (existingFile && needsDefaults) {
             settings.remoteVisible = true;
             settings.widgetBackdrop = L"wallpaper";
             std::wstring saveError;
