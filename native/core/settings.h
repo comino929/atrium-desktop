@@ -123,9 +123,7 @@ struct Settings {
     bool bar = true;                 // the glass bar; off: Windows' own taskbar and banners stay in charge
     bool widgets = true;             // desktop widgets (their layout is widgets.json)
     bool widgetsOnRight = false;     // mirror the logical grid without rewriting widgets.json
-    // This fork's default: wallpaper, which needs no capture at all (no desktop session, no
-    // full-screen texture copied when the wallpaper is set): the lightest of the two.
-    std::wstring widgetBackdrop = L"wallpaper"; // the widgets' glass: desktop (captured live, D38) | wallpaper (the files, least work)
+    std::wstring widgetBackdrop = L"desktop"; // the widgets' glass: desktop (captured live, D38) | wallpaper (the files, least work)
     // Stage Manager (ui/stage_manager.h): the app in front on the stage, the others in a strip at the side.
     bool stageManager = false;
     bool stageOnRight = false;       // the strip's side; left by default (the widgets take the other side)
@@ -149,10 +147,7 @@ struct Settings {
     bool winKeyStart = false;        // the Windows key alone opens Atrium's start menu instead of Windows'
     bool winNumbers = false;         // Win + 1..9, 0 open the bar's apps
     bool trayHost = true;            // Atrium receives the apps' tray icons itself (shell/tray_host.h)
-    // This fork's default: on. Recording tools and remote-control apps (UU Remote, ToDesk,
-    // Sunlogin and every Desktop Duplication client) see Atrium, and with no screen capture
-    // running the bar costs the least CPU and GPU. Turn it off for live refraction.
-    bool remoteVisible = true;       // remote-control apps see Atrium; the glass shows the wallpaper
+    bool remoteVisible = false;      // remote-control apps see Atrium; the glass shows the wallpaper
     bool startOnLogin = true;        // independent of starting/stopping the current session
     std::wstring startupMode = L"run"; // run (HKCU Run entry) | task (Task Scheduler logon task)
     bool autoUpdate = true;          // check GitHub releases on startup and periodically
