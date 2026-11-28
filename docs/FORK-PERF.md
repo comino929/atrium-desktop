@@ -3,7 +3,7 @@
 适用核显 / 老机器（例如 i5-4460 + HD 4600）同时又要用录屏、UU 远程的场景。
 改动只落在启动入口，`native/core/settings.h`、schema 与 C# 模型仍与上游一致。
 
-## 两项默认（`native/core/main.cpp`）
+## 三项默认（`native/core/main.cpp`）
 
 设置文件里没有对应键时生效（全新安装）：
 
@@ -11,11 +11,13 @@
    Windows.Graphics.Capture、小组件桌面抓取都不跑），玻璃直接映壁纸；同时所有
    Atrium 窗口 `WDA_NONE`——桌面复制类录屏与远控都能看到玻璃栏。
 2. **`widgetBackdrop` 缺省 ⇒ `wallpaper`。** 小组件只读壁纸文件，不再建立桌面抓取会话。
+3. **`autoUpdate` 缺省 ⇒ 关。** 上游 release 会整体替换 Atrium.exe，等于把本分支改回原样；
+   保持“手动更新”：需要时自己 merge 上游，或改成发布你自己的 release。
 
 **已有安装**：上游保存过设置的文件带全部键，缺省逻辑不会触发。本构建首次启动会做一次
-迁移：把两项写成低占用值、写回 `settings.json`，并在 `%LOCALAPPDATA%\Atrium\` 留一个
-`fork-low-footprint.applied` 标记；之后以设置为准（设置中心里关掉就真的关掉，
-不会每次启动又被改回来）。`tools/fork-low-footprint.ps1` 可随时重新套用（`-Off` 还原）。
+迁移：把上面三项写成低占用值、写回 `settings.json`，并在 `%LOCALAPPDATA%\Atrium\` 留一个
+`fork-low-footprint.applied` 标记；之后以设置为准（设置中心里改回来就真的改回来，
+不会每次启动又被覆写）。`tools/fork-low-footprint.ps1` 可随时重新套用（`-Off` 还原）。
 
 ## 资源省在哪
 
@@ -44,6 +46,8 @@
   功耗回到上游水平，且桌面复制类采集会重新看不到 Atrium。
 - 隐私模式（`notifyHideBody`，隐藏通知正文）与兼容模式互斥：兼容模式会把通知卡片
   一并采集。需要隐私时关闭兼容模式。
+- 自动更新关闭。若要跟上游：`git fetch upstream && git merge upstream/main`，
+  解冲突后重新构建；直接让上游 release 覆盖安装会丢掉本分支的改动。
 
 ## 低配机建议（可选）
 
@@ -56,7 +60,8 @@
 
 - 启动日志：`core: fork default: remote-visible glass, no screen capture`，
   `core: fork default: wallpaper widget glass, no desktop capture`，
-  已有安装还会出现 `core: fork defaults written to settings.json`。
+  `core: fork default: auto-update off`；已有安装还会出现
+  `core: fork defaults written to settings.json`。
 - 渲染日志：`render: remote-control mode, the glass shows the wallpaper`。
 - Win+G / OBS 预览、UU 远程画面里应能看到玻璃栏。
 - 任务管理器对比 Atrium.exe 的 CPU / GPU / 内存；日志每分钟一行 `render: last minute … MB`。
