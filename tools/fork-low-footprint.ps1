@@ -1,7 +1,8 @@
-# Turns this fork's low-footprint / capture-compatible defaults on in an existing
-# %LOCALAPPDATA%\Atrium\settings.json (a fresh install needs nothing: main.cpp
-# applies them while the keys are absent). Quit Atrium first, or use the Settings
-# app instead. -Off restores live refraction (remoteVisible=false).
+# Re-applies (or with -Off undoes) this fork's low-footprint defaults in an existing
+# %LOCALAPPDATA%\Atrium\settings.json. A fresh install needs nothing: main.cpp applies
+# them while the keys are absent, and the first start of an existing install migrates
+# once on its own (marker: fork-low-footprint.applied). Use this script to re-apply after
+# a manual change, or -Off to turn live refraction back on. Quit Atrium first.
 param([switch]$Off)
 
 $ErrorActionPreference = 'Stop'
