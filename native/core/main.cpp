@@ -122,6 +122,29 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int)
         settings.pins = TaskModel::ImportWindowsPins();
         Log(L"core: imported %zu Windows taskbar pins", settings.pins->size());
     }
+    // One-time migration for an install that already saved settings.json under upstream:
+    // that file carries every key, so the absence defaults above never fire for it. Apply them
+    // once, write the result back, and leave a marker so a later "off" in the Settings app (or
+    // settings.json) sticks.
+    const std::wstring forkMarker = DataDirectory() + L"\\fork-low-footprint.applied";
+    if (GetFileAttributesW(forkMarker.c_str()) == INVALID_FILE_ATTRIBUTES) {
+        CreateDirectoryW(DataDirectory().c_str(), nullptr);
+        bool marked = true;
+        if (GetFileAttributesW(SettingsPath().c_str()) != INVALID_FILE_ATTRIBUTES &&
+            (!settings.remoteVisible || settings.widgetBackdrop != L"wallpaper")) {
+            settings.remoteVisible = true;
+            settings.widgetBackdrop = L"wallpaper";
+            std::wstring saveError;
+            if (SaveSettings(settings, &saveError))
+                Log(L"core: fork defaults written to settings.json");
+            else {
+                marked = false;
+                Log(L"core: fork defaults could not be saved (%s)", saveError.c_str());
+            }
+        }
+        if (marked && !WriteTextFile(forkMarker, L"1"))
+            Log(L"core: fork marker could not be written");
+    }
     g_app.capturable = launch.debugCapturable;
     SetRemoteVisible(settings.remoteVisible);
     if (settings.remoteVisible)
