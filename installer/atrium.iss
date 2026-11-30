@@ -41,7 +41,7 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [Messages]
 WelcomeLabel1=欢迎安装 [name]
-WelcomeLabel2=Atrium 是一个 Windows 11 的液态玻璃桌面外壳：玻璃任务栏、桌面小组件和舞台管理器。%n%n这一版按这台电脑（i5-4460 / HD 4600）做了低配适配：默认不抄屏，玻璃改映壁纸，录屏和 UU 远程都能看到它。%n%n继续请点“下一步”。
+WelcomeLabel2=Atrium 是一个 Windows 11 的液态玻璃桌面外壳：玻璃任务栏、桌面小组件和舞台管理器。%n%n这一版按这台电脑（i5-4460 / HD 4600）做了低配适配：默认不抓屏，玻璃改映壁纸，录屏和 UU 远程都能看到它。%n%n继续请点“下一步”。
 FinishedLabel=Atrium 已安装完成。设置在托盘图标的菜单里，也可以从开始菜单打开“Atrium 设置”。
 SelectDirLabel3=安装程序会把 Atrium 装到下面的文件夹。
 
