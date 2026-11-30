@@ -6,6 +6,7 @@
 #include "app_launch.h"
 #include "app_runtime.h"
 #include "crash_dump.h"
+#include "hardware_profile.h"
 #include "host_messages.h"
 #include "launch_args.h"
 #include "localization.h"
@@ -122,6 +123,16 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int)
         Log(L"core: fork default: auto-update off (an upstream release would replace the fork)");
     }
 
+    // The machine's own limits: an integrated GPU on four threads gets a lighter glass and no
+    // live capture. Applied in memory here; the migration below writes it to settings.json once,
+    // so a later change in the Settings app (or the JSON by hand) sticks.
+    const HardwareProfile hardware = DetectHardwareProfile();
+    Log(L"core: hardware: %s", hardware.summary.c_str());
+    std::wstring profileNotes;
+    const bool profiled = ApplyHardwareProfile(hardware, settings, &profileNotes);
+    if (profiled)
+        Log(L"core: low-end profile: %s", profileNotes.c_str());
+
     SetLanguage(settings.language);
     std::thread startupThread = StartLogonUpdate(settings);
     if (!settings.pins) {
@@ -138,13 +149,13 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int)
         bool marked = true;
         const bool existingFile = GetFileAttributesW(SettingsPath().c_str()) != INVALID_FILE_ATTRIBUTES;
         const bool needsDefaults = !settings.remoteVisible || settings.widgetBackdrop != L"wallpaper" || settings.autoUpdate;
-        if (existingFile && needsDefaults) {
+        if (existingFile && (needsDefaults || profiled)) {
             settings.remoteVisible = true;
             settings.widgetBackdrop = L"wallpaper";
             settings.autoUpdate = false;
             std::wstring saveError;
             if (SaveSettings(settings, &saveError))
-                Log(L"core: fork defaults written to settings.json");
+                Log(L"core: fork defaults%s written to settings.json", profiled ? L" and hardware profile" : L"");
             else {
                 marked = false;
                 Log(L"core: fork defaults could not be saved (%s)", saveError.c_str());
