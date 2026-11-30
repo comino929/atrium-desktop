@@ -41,6 +41,7 @@ add_library(atrium_core_lib STATIC
     notice_actions.cpp
     extras_host.cpp
     guard_process.cpp
+    hardware_profile.cpp
     lifecycle_server.cpp
     near_hover.cpp
     log.cpp
